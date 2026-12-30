@@ -11,6 +11,7 @@ struct ScanPage {
   @State private scanLineTop: number = 0
   @State private dinerCount: number = 1
   private intervalId: number = -1
+  private timeoutId: number = -1
   private scanFrameHeight: number = 260
 
   aboutToAppear() {
@@ -26,13 +27,14 @@ struct ScanPage {
     }, 20);
 
     // 模拟2秒后扫码成功
-    setTimeout(() => {
+    this.timeoutId = setTimeout(() => {
       clearInterval(this.intervalId);
       promptAction.showToast({
         message: '扫码成功',
         duration: 2000
       });
-      setTimeout(() => {
+      this.timeoutId = setTimeout(() => {
+        this.timeoutId = -1;
         router.pushUrl({
           url: 'pages/MainPage',
           params: {
@@ -47,6 +49,10 @@ struct ScanPage {
 
   aboutToDisappear() {
     clearInterval(this.intervalId);
+    if (this.timeoutId !== -1) {
+      clearTimeout(this.timeoutId);
+      this.timeoutId = -1;
+    }
   }
 
   build() {
